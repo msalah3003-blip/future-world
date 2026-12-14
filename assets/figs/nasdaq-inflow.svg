@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="Segoe UI, Noto Naskh Arabic, sans-serif">
+<title>تدفق الصناديق مقابل أصول المؤشر</title><desc>مقارنة بين 12.7 مليار دولار تدفق متوقع لسهم أنثروبيك و800 مليار دولار أصول تتبع مؤشر ناسداك 100</desc>
+<rect width="680" height="300" fill="#fbfaf8"/>
+<text x="662" y="36" font-size="17" fill="#1d1d1f" text-anchor="start" direction="rtl">تدفق الصناديق مقابل أصول المؤشر</text>
+<text x="662" y="84" font-size="15" fill="#333" text-anchor="start" direction="rtl">تدفق متوقع لأنثروبيك (مليار دولار)</text>
+<rect x="483.2" y="92" width="6.8" height="38" rx="5" fill="#2b4a6f" opacity="1.00"/>
+<text x="473.2" y="117" font-size="15" fill="#1d1d1f" text-anchor="end" direction="ltr" unicode-bidi="isolate">12.7</text>
+<text x="662" y="162" font-size="15" fill="#333" text-anchor="start" direction="rtl">أصول الصناديق (مليار دولار)</text>
+<rect x="60.0" y="170" width="430.0" height="38" rx="5" fill="#2b4a6f" opacity="0.60"/>
+<text x="72.0" y="195" font-size="15" fill="#fff" text-anchor="start" direction="ltr" unicode-bidi="isolate">800</text>
+<text x="662" y="286" font-size="12" fill="#666" text-anchor="start" direction="rtl">الرسم مولّد من أرقام المقال — عالم واحد</text>
+</svg>
