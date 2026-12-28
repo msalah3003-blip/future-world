@@ -31,7 +31,7 @@ jobs:
           SITE: future-world
         run: |
           python3 - <<'PY'
-          import os, fnmatch, subprocess
+          import os, fnmatch, re, subprocess
 
           REPO = os.environ['SITE']
           base = 'https://msalah3003-blip.github.io/%s/' % REPO
@@ -55,6 +55,15 @@ jobs:
                   if rel.startswith('ar/'):
                       continue
                   if any(fnmatch.fnmatch(rel, p) for p in skip):
+                      continue
+                  # 2026-12-28 (main): a page that asks not to be indexed must not be listed either.
+                  # The sitemap asked Google to visit pages whose own robots tag said noindex, which
+                  # is two opposite signals on one url. Read the head, not the file name.
+                  try:
+                      head = open(os.path.join(dirpath, fn), encoding='utf-8', errors='ignore').read(4000)
+                  except OSError:
+                      head = ''
+                  if re.search(r'<meta[^>]+name=["\']robots["\'][^>]*content=["\'][^"\']*noindex', head, re.I):
                       continue
                   url = base + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
                   pages.append((url, rel))
