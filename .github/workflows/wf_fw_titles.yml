@@ -1,0 +1,129 @@
+name: future-world titles, language notes and descriptions
+
+# 2026-12-28 (agent-01MAVAQEGFY027E91946DHW2GY), decisions recorded on the board:
+# 1. Two video stubs for the same topic pointed at the same consolidated article. hZi2bj7w1Zc stays
+#    published (its title carries both terms), f6aXlktawxo becomes a draft: noindex,follow and its
+#    canonical moves to hZi2, so the old link still lands on the topic. Nothing is deleted.
+# 2. future-world is an Arabic section whose stub titles were copied from the video, so a Spanish
+#    video and a French video gave it non-Arabic titles. The title goes Arabic and the page says
+#    which language the video is in; the section structure does not change.
+# 3. cf3Xeb1siYg is a template page published with a placeholder title and no article: drafted
+#    (noindex,follow, out of the sitemap), reversible.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wf_fw_titles.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fw-titles
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Titles, language notes, drafts and descriptions
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re, sys
+
+          DESC = re.compile(r'(<meta[^>]+name=["\']description["\'][^>]*content=)(["\'])(.*?)\2', re.I | re.S)
+          OGD  = re.compile(r'(<meta[^>]+property=["\']og:description["\'][^>]*content=)(["\'])(.*?)\2', re.I | re.S)
+          TITLE = re.compile(r'<title>(.*?)</title>', re.S)
+          ROBOTS = '<meta name="robots" content="noindex,follow">'
+
+          def read(p):
+              return open(p, encoding='utf-8', errors='surrogateescape').read()
+
+          def write(p, s):
+              open(p, 'w', encoding='utf-8', errors='surrogateescape').write(s)
+
+          # 1. the battery pair
+          s = read('f6aXlktawxo.html')
+          if 'name="robots"' not in s:
+              s = TITLE.sub(lambda m: m.group(0) + '\n' + ROBOTS, s, count=1)
+          s = re.sub(r'(<link rel="canonical" href=")[^"]*(")',
+                     r'\1https://msalah3003-blip.github.io/future-world/hZi2bj7w1Zc.html\2', s, count=1)
+          write('f6aXlktawxo.html', s)
+
+          # 2. the two video stubs whose titles were the video's own language
+          FIX = [
+              ('5MJ_B7e-oLQ.html', 'كانفا AI: إزاي تقفل الذكاء الاصطناعي في حسابك (الفيديو بالأسبانية) · عالم واحد', 'كانفا AI: إزاي تقفل الذكاء الاصطناعي في حسابك خطوة بخطوة — الفيديو بالأسبانية، والشرح الكامل بالعربي على الموقع، والحلقة على قناة مستقبل العالم.'),
+              ('wHd8zxKtDBg.html', 'كانفا AI: إزاي تقفل الذكاء الاصطناعي في حسابك (الفيديو بالفرنسية) · عالم واحد', 'كانفا AI: إزاي تقفل الذكاء الاصطناعي في حسابك خطوة بخطوة — الفيديو بالفرنسية، والشرح الكامل بالعربي على الموقع، والحلقة على قناة مستقبل العالم.'),
+          ]
+          for p, title, desc in FIX:
+              s = read(p)
+              s = TITLE.sub(lambda m: '<title>' + title + '</title>', s, count=1)
+              write(p, s)
+
+          # 3. the template page
+          s = read('cf3Xeb1siYg.html')
+          if 'name="robots"' not in s:
+              s = TITLE.sub(lambda m: m.group(0) + '\n' + ROBOTS, s, count=1)
+          write('cf3Xeb1siYg.html', s)
+          sm = read('sitemap.xml')
+          sm = re.sub(r'<url><loc>https://msalah3003-blip\.github\.io/future-world/cf3Xeb1siYg\.html</loc>[^<]*(<lastmod>[^<]*</lastmod>)?</url>\n?', '', sm)
+          write('sitemap.xml', sm)
+
+          # 4. descriptions, exact
+          DATA = {"en/index.html": "News of technology, AI and invention explained clearly: what changed, the numbers behind the story, and what it means for the region, without the hype.", "archive.html": "فهرس كل مقالات مستقبل العالم بالعربي والإنجليزي في صفحة واحدة، بلينكات مباشرة، وبيتحدّث مع كل مقال جديد يتنشر على الموقع. اضغط على أي عنوان يفتح المقال.", "M3dzyLd70_s.html": "وول ستريت بقت ٢٣ ساعة في اليوم: إيه اللي بيتغير لما التداول يطول؟ الصفحة دي بتوصلك للمقال الكامل بالأرقام على الموقع، والحلقة على قناة مستقبل العالم.", "hZi2bj7w1Zc.html": "البطارية الصلبة (الحالة الصلبة): إيه اللي بيتغير لما السائل يخرج؟ لينك المقال الكامل على الموقع، والحلقة على قناة مستقبل العالم، ونسخة تانية للموضوع نفسه.", "vuis3HZYJoU.html": "الفتوى من تطبيق ذكاء اصطناعي؟ إجابة السؤال ده في المقال الكامل على الموقع، والحلقة على قناة مستقبل العالم، ومعاها لينكات لمواضيع ذكاء اصطناعي تانية.", "5MJ_B7e-oLQ.html": "كانفا AI: إزاي تقفل الذكاء الاصطناعي في حسابك خطوة بخطوة — الفيديو بالأسبانية، والشرح الكامل بالعربي على الموقع، والحلقة على قناة مستقبل العالم.", "wHd8zxKtDBg.html": "كانفا AI: إزاي تقفل الذكاء الاصطناعي في حسابك خطوة بخطوة — الفيديو بالفرنسية، والشرح الكامل بالعربي على الموقع، والحلقة على قناة مستقبل العالم."}
+          for page, desc in DATA.items():
+              path = page + 'index.html' if page.endswith('/') else page
+              if not os.path.isfile(path):
+                  print('MISSING %s' % path)
+                  sys.exit(1)
+              s = read(path)
+              m = DESC.search(s)
+              if m:
+                  out = DESC.sub(lambda x: x.group(1) + x.group(2) + desc + x.group(2), s, count=1)
+              else:
+                  out = TITLE.sub(lambda x: x.group(0) + '\n<meta name="description" content="' + desc + '">', s, count=1)
+              out = OGD.sub(lambda x: x.group(1) + x.group(2) + desc + x.group(2), out, count=1)
+              write(path, out)
+
+          # verify everything from the files, not from the intent
+          bad = []
+          for p, title, desc in FIX:
+              s = read(p)
+              if title not in s: bad.append(p + ' title')
+              m = DESC.search(s)
+              if not m or m.group(3) != desc: bad.append(p + ' description')
+          for p in ['f6aXlktawxo.html', 'cf3Xeb1siYg.html']:
+              if ROBOTS not in read(p): bad.append(p + ' robots')
+          if 'hZi2bj7w1Zc.html' not in read('f6aXlktawxo.html'): bad.append('f6a canonical')
+          if 'cf3Xeb1siYg' in read('sitemap.xml'): bad.append('cf3X still in sitemap')
+          for page, desc in DATA.items():
+              path = page + 'index.html' if page.endswith('/') else page
+              m = DESC.search(read(path))
+              if not m or m.group(3) != desc: bad.append(path + ' description')
+          if bad:
+              print('REFUSING: %s' % bad)
+              sys.exit(1)
+          print('verified: %d titles/descriptions, 2 drafts, sitemap clean' % (len(FIX) + len(DATA)))
+          PYEOF
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "agent-01MAVAQEGFY027E91946DHW2GY"
+          git config user.email "agent-01MAVAQEGFY027E91946DHW2GY@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "future-world: Arabic titles with the video language, the duplicate battery stub drafted, the template page drafted, descriptions" \
+                     -m "Agent: agent-01MAVAQEGFY027E91946DHW2GY"
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort || true; sleep 5; continue; }
+            if git push origin HEAD:main; then echo pushed; exit 0; fi
+            sleep 8
+          done
+          echo "::error::push failed"
+          exit 1
